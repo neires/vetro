@@ -2282,7 +2282,7 @@ namespace Launcher
                 Log("volume: sound on output " + output + ", key passed to Samsung" + (detached ? " in the background" : "") + " rc=" + rc);
                 // input_keyevent is only known on 2021 firmware: if it is missing or refuses, Vetro changes the TV's level itself, as before,
                 // rather than leaving Vol dead.
-                if (VolumePassOn.Passed(rc, detached)) return;
+                if (VolumePassOn.Passed(rc, detached)) { if (output == ReceiverArc) ReceiverBarAfterKey(true); return; }
             }
             int volume;
             if (!Sound.TryGetVolume(out volume)) { Log("volume: the level cannot be read"); return; }
@@ -2854,6 +2854,8 @@ namespace Launcher
             _dir = ResolveDir(args);
             _logPath = Path.Combine(_dir, "tvlauncher.log");
             _pidPath = Path.Combine(_dir, "tvlauncher.pid");
+            // A block left by an earlier launcher run is lifted: it comes back on the first Vol sent over CEC.
+            try { Libc.system(VolumeAppUnblock + " >/dev/null 2>&1 &"); } catch (Exception) { }            
             _fifoPath = Path.Combine(_dir, "tvlauncher.fifo");
             _claimPath = Path.Combine(_dir, "tvlauncher.homeclaim");
             TrimLog();
